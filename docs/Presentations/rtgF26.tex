@@ -252,22 +252,32 @@
 \section{The Problem}
 \begin{frame}{Modeling subsurface flow}
   \begin{alert}{The Idea}
-  We want to generate a spatially correlated Gaussian random field to represent the permeability of a porous medium. 
-    \end{alert}
+    Model subsurface fluid flow, where only small portions of the hydraulic conductivity \( k(\mathbf{x}) \) are known via noisy data measurements, but is required at all points of the computational domain for the simulation.
+  \end{alert}
 
-    Specifically, we consider subsurface flow in a specified domain, \( D\subset \mathbb{R}^d \), governed by Darcy's law,
+    We consider the flow in a specified domain, \( D\subset \mathbb{R}^d \), governed by Darcy's law,
   \begin{align*}
     \mathbf{q}(\mathbf{x}) + k(\mathbf{x})\nabla p(\mathbf{x}) &= 0,\\
     \text{div}\  \mathbf{q}(\mathbf{x}) &= f(\mathbf{x}),
   \end{align*}
-  where \( \mathbf{q}(\mathbf{x}) \) is the fluid velocity, \( p(\mathbf{x}) \) is the fluid pressure, and \( k(\mathbf{x}) \) the hydraulic conductivity, measuring the transmissibility of the fluid through the porous medium.
-  
+  where 
+  \begin{itemize}
+    \item \( \mathbf{q}(\mathbf{x}) \) is the fluid velocity, 
+    \item \( p(\mathbf{x}) \) is the fluid pressure, and 
+    \item \( k(\mathbf{x}) \) the hydraulic conductivity, or permeability, which measures the transmissibility of the fluid through the porous medium.
+  \end{itemize}
 \end{frame}
 
 
 \section{The Approach aka Methods}
 \begin{frame}{Methods}
   box with all the parts packed into it
+  \begin{itemize}
+    \item a hierarchy of finite element spaces so we can solve the pde using multilevel methods
+    \item Gaussian Random Field generator to represent the unknown permeability, using spatially correlated Mat\'{e}rn covariance kernel and then we did Karhunen-Lo\'{e}ve decomposition (PCA) to generate random permeability coefficients
+    \item Multilevel Monte Carlo system to sample the results of solving the system for each set of coefficients
+    \item Graph examples to show that the same technique can be generalized for many types of stochastic flow in models
+  \end{itemize}
 \end{frame}
 
 \section{Results part 1}
@@ -278,12 +288,27 @@
 \end{frame}
 
 \section{Methods part 2}
-\begin{frame}{Random Fields via Karhunen Lo\`{e}ve}
-  KL expansion for permeability coefficients
+\begin{frame}{Random Fields via Karhunen Lo\`{e}ve decomposition}
+  Standard way to model \( k(\mathbf{x}) \) is \( k\left(\mathbf{x},\omega\right)=e^{\theta\left(\mathbf{x},\omega\right)} \), where \( \theta(\mathbf{x},\omega) \) is a random field with Mat\'{e}rn covariance given by
+  \begin{align*}
+    \text{cov}(\mathbf{x},\mathbf{y}) &= \frac{\sigma^2}{2^{\nu-1}\Gamma(\nu)} \left(\kappa\left\|\mathbf{y}-\mathbf{x}\right\|\right)^{\nu}K_{\nu}\left(\kappa\left\|\mathbf{y}-\mathbf{x}\right\|\right)
+  \end{align*}
+  % where (say this don't show it, highlight component, maybe show what it is in an overlay)
+  % \begin{itemize}
+  %   \item \( \sigma^2 \) is the marginal variance,
+  %   \item \( \nu > 0 \) determines the mean-square differentiability,
+  %   \item \( \kappa > 0 \) is a scaling factor, inversely proportional to scaling length,
+  %   \item \( \Gamma(\nu) \) is the gamma function,
+  %   \item \( K_{\nu} \) is the modified Bessel function of the second kind.
+  % \end{itemize}
+  But when \( \nu = \frac{1}{2} \), this kernel reduces to the common exponential covariance function,
+  \begin{align*}
+    \text{cov}(\mathbf{x},\mathbf{y}) &= \sigma^2e^{-\kappa\left\|\mathbf{y}-\mathbf{x}\right\|}
+  \end{align*}
 
-  Mat\'{e}rn covariance kernel
+  Then we do the KL expansion for permeability coefficients
 
-  old news
+  reframe this slide to be more KL and less Mat\'{e}rn
 \end{frame}
 
 \begin{frame}{Multilevel Monte Carlo}
