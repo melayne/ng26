@@ -24,24 +24,8 @@
   \renewcommand{\familydefault}{\sfdefault}
 \else
   \usepackage{fontspec}
-  \IfFontExistsTF{Avenir Next}{%
-    \setsansfont{Avenir Next}[
-      UprightFont = *,
-      BoldFont = * Demi Bold,
-      ItalicFont = * Italic,
-      BoldItalicFont = * Demi Bold Italic
-    ]
-  }{%
-    \IfFontExistsTF{Avenir}{%
-      \setsansfont{Avenir}
-    }{%
-      % TeX Live fallback with a similar clean sans feel.
-      \setsansfont{TeX Gyre Heros}
-    }%
-  }%
-  \renewcommand{\familydefault}{\sfdefault}
-\fi
-
+  \setsansfont{Avenir Next}
+  
 % Keep math in a traditional serif math font for readability.
 \usefonttheme{professionalfonts}
 \usefonttheme[onlymath]{serif}
@@ -139,10 +123,10 @@
   \leavevmode%
   \hbox{%
     \begin{beamercolorbox}[wd=.46\paperwidth,ht=2.7ex,dp=1ex,leftskip=1em]{footline title}%
-      \usebeamerfont{footline}\insertshorttitle
+      \usebeamerfont{footline}\insertshorttitle \hfill \insertshortdate \hfill
     \end{beamercolorbox}%
     \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.7ex,dp=1ex,leftskip=.5em]{footline author}%
-      \usebeamerfont{footline}\insertshortauthor
+      \usebeamerfont{footline}\insertshortauthor 
     \end{beamercolorbox}%
     \begin{beamercolorbox}[wd=.20\paperwidth,ht=2.7ex,dp=1ex,rightskip=1em plus1fil]{footline page}%
       \usebeamerfont{footline}\hfill\insertframenumber{} / \inserttotalframenumber
@@ -195,10 +179,10 @@
 % ------------------------------------------------------------
 % Document Specific Data
 % ------------------------------------------------------------
-\title[ML FEM+G]{Multilevel Methods, Random Fields, and Monte Carlo Methods on Finite Elements and Graphs}
-\author[MB]{Melayne Barker, Neal Kuperman, Diya Patel\\ {\small under the advisement of}\\ Panayot Vassilevski}
+\title[MLMC FEM]{Multilevel Methods, Random Fields, and Monte Carlo Methods with Finite Elements \emph{and graphs}}
+\author[MB]{Melayne Barker, Neal Kuperman, Diya Patel\\ {\small\emph{ under the advisement of}} Panayot Vassilevski}
 \institute{Portland State University}
-\date{\today}
+\date[12/4/26]{}
 \definecolor{myactive}{HTML}{7A4A63} 
 \definecolor{mycomplete}{HTML}{0D7C7B}
 \definecolor{myinactive}{HTML}{F6F1EA}
@@ -234,7 +218,7 @@
 }
 \begin{document}
 % \begin{centering}
-\begin{frame}
+\begin{frame}[noframenumbering]
   \titlepage
   \begin{tikzpicture}[remember picture, overlay]
     \node[
@@ -250,6 +234,7 @@
 \end{frame}
 
 \section{The Problem}
+
 \begin{frame}{Modeling subsurface flow}
   \begin{alert}{The Idea}
     Model subsurface fluid flow, where only small portions of the hydraulic conductivity \( k(\mathbf{x}) \) are known via noisy data measurements, but is required at all points of the computational domain for the simulation.
@@ -264,35 +249,67 @@
   \begin{itemize}
     \item \( \mathbf{q}(\mathbf{x}) \) is the fluid velocity, 
     \item \( p(\mathbf{x}) \) is the fluid pressure, and 
-    \item \( k(\mathbf{x}) \) the hydraulic conductivity, or permeability, which measures the transmissibility of the fluid through the porous medium.
+    \item \( k(\mathbf{x}) \) the hydraulic conductivity (permeability), which measures the transmissibility of the fluid through the porous medium.
   \end{itemize}
 \end{frame}
 
 
 \section{The Approach aka Methods}
 \begin{frame}{Methods}
-  box with all the parts packed into it
-  \begin{itemize}
-    \item a hierarchy of finite element spaces so we can solve the pde using multilevel methods
-    \item Gaussian Random Field generator to represent the unknown permeability, using spatially correlated Mat\'{e}rn covariance kernel and then we did Karhunen-Lo\'{e}ve decomposition (PCA) to generate random permeability coefficients
+  The project had many components that needed to be studied and constructed:
+  \begin{itemize}[<+->]
+    \item A hierarchy of finite element spaces using NGSolve, so we can solve PDEs using multilevel methods
+    \item Gaussian Random Field generator to represent the unknown permeability, using spatially correlated Mat\'{e}rn covariance kernels and then we did Karhunen-Lo\'{e}ve decomposition (PCA) to generate random permeability coefficients
     \item Multilevel Monte Carlo system to sample the results of solving the system for each set of coefficients
-    \item Graph examples to show that the same technique can be generalized for many types of stochastic flow in models
+    \item Generalized MLMC runner that works with our multilevel finite element scheme and with multilevel graphs
+    \item Graph examples to show that the same technique can be generalized for the same problem on a variety of graph structures
   \end{itemize}
 \end{frame}
 
 \section{Results part 1}
 \begin{frame}{Summary of Spring}
-  we made a finite element parfait with NGSolve and implemented multilevel methods with Gauss Seidel smoothing.  We enabled our method to serve as a preconditioner to PCG and compared our results to CG on each level.
+  \begin{columns}[T]
+    \column{0.4\textwidth}
+      \includegraphics[height=.85\textheight]{images/hierarchyplot.png}
+    \column{0.5\textwidth}
+      \includegraphics[width=0.9\linewidth]{images/hierarchysizes.png}
 
-  need better hierarchy image and results graphics
+      \begin{itemize}
+        \item Construction of hierarchy of finite element spaces using NGSolve
+        \item Implemented multilevel method 
+          \begin{itemize}
+            \item Gauss-Seidel Smoothing to deal with highly oscillatory components
+            \item V-cycle with a direct solve on the coarsest level
+          \end{itemize}
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Spring Results Part 2}
+  \begin{itemize}
+    \item Used our multilevel method as a preconditioner for Preconditioned Conjugate Gradient
+        \item Ran comparison study against CG for each level with up to 2000 iterations, measuring the norm of the residuals
+        \begin{tabular}{|c||c|c|c|c|}
+          \hline
+          &Total DoFs & CG Iterations & Initial Residual & Final Residual \\
+          \hline
+           & 339 & 71 & 4.074 & \( 3.13 \times 10^{-10} \)\\
+           & 1,289 & 182 & 3.1133 & \( 2.78 \times 10^{-10} \)\\
+          Single level & 5,025 & 364 & 1.637 & \( 1.60 \times 10^{-10} \)\\
+           & 19,841 & 731 & 0.869 & \( 9.41 \times 10^{-11} \)\\
+           & 78,849 & 1471 & 0.478 & \( 5.46 \times 10^{-11} \) \\
+          & 314,369 & DNC & 0.277 & \( 4.8 \times 10^{-7} \)\\
+          \hline
+          Multi level & 314,369 & 1684 & 0.358 & \( 4.6 \times 10^{-11} \)\\
+          \hline
+        \end{tabular}
+  \end{itemize}
 \end{frame}
 
 \section{Methods part 2}
 \begin{frame}{Random Fields via Karhunen Lo\`{e}ve decomposition}
-  Standard way to model \( k(\mathbf{x}) \) is \( k\left(\mathbf{x},\omega\right)=e^{\theta\left(\mathbf{x},\omega\right)} \), where \( \theta(\mathbf{x},\omega) \) is a random field with Mat\'{e}rn covariance given by
-  \begin{align*}
-    \text{cov}(\mathbf{x},\mathbf{y}) &= \frac{\sigma^2}{2^{\nu-1}\Gamma(\nu)} \left(\kappa\left\|\mathbf{y}-\mathbf{x}\right\|\right)^{\nu}K_{\nu}\left(\kappa\left\|\mathbf{y}-\mathbf{x}\right\|\right)
-  \end{align*}
+  In geostatistical applications, \( \theta(\mathbf{x},\omega)=\log(k(\mathbf{x},\omega)) \), is modeled as a random field, often with Mat\'{e}rn covariance given by \( \displaystyle \text{cov}(\mathbf{x},\mathbf{y}) = \frac{\sigma^2}{2^{\nu-1}\Gamma(\nu)} \left(\kappa\left\|\mathbf{y}-\mathbf{x}\right\|\right)^{\nu}K_{\nu}\left(\kappa\left\|\mathbf{y}-\mathbf{x}\right\|\right) \).\\
+  \pause
   % where (say this don't show it, highlight component, maybe show what it is in an overlay)
   % \begin{itemize}
   %   \item \( \sigma^2 \) is the marginal variance,
@@ -301,31 +318,70 @@
   %   \item \( \Gamma(\nu) \) is the gamma function,
   %   \item \( K_{\nu} \) is the modified Bessel function of the second kind.
   % \end{itemize}
-  But when \( \nu = \frac{1}{2} \), this kernel reduces to the common exponential covariance function,
+  But when \( \nu = \frac{1}{2} \), this kernel reduces to the common exponential covariance function, 
   \begin{align*}
-    \text{cov}(\mathbf{x},\mathbf{y}) &= \sigma^2e^{-\kappa\left\|\mathbf{y}-\mathbf{x}\right\|}
+    \text{cov}(\mathbf{x},\mathbf{y}) = \sigma^2e^{-\kappa\left\|\mathbf{y}-\mathbf{x}\right\|}.
   \end{align*}
-
-  Then we do the KL expansion for permeability coefficients
-
-  reframe this slide to be more KL and less Mat\'{e}rn
+  \pause
+  Using the orthonormal eigenbasis of the covariance kernel, we can compute the realization of the field using the Karhunen-Lo\`{e}ve expanded form and truncated after \( M_h \) terms as
+  \vspace{-.5cm}
+  \begin{align*}
+    \theta_h(\omega) &= \sum_{i=0}^{M_h} \xi_i(\omega)\sqrt{\lambda_{h,i}}v_{h,i}(\mathbf{x}),\qquad \xi_i(\omega)\sim N(0,\sigma^2) i.i.d.
+  \end{align*}
+  where the pairs \( (\lambda_i,v_i) \) solve the generalized eigenvalue problem 
+  \begin{align*}
+    \left(q_h,\mathcal{C}_hv_{h,i}\right)_h = \lambda_{h,i}\left(q_h, v_{h,i}\right)_h
+  \text{ with inner product } (r,s)_h = \int_{\mathcal{T}_h} r\ s\ d\mathbf{x} \text{ for } r,s\in\Theta_h .
+  \end{align*}
 \end{frame}
 
 \begin{frame}{Multilevel Monte Carlo}
-  what is Monte Carlo, and how does the multilevel work in 1 slide and about a minute
+  With a way to generate our coefficients of permeability from the GRF, we can apply the Multilevel Monte Carlo Method. To do so we
+  \begin{itemize}[<+->]
+    \item sample from the input random field \( \xi \to k(\mathbf{x},\omega) \).
+    \item for a given sample, i.e. for a fixed \( \omega \), perform a spatial discretization of the PDE 
+    \begin{align*}
+      -\nabla\cdot \left(k\left(\mathbf{x},\omega\right)\nabla p\left(\mathbf{x},\omega\right)\right)=f(\mathbf{x}),\qquad \text{ in }D,\qquad \text{ with }f := -\nabla \cdot \mathbf{g}.
+    \end{align*}
+     with known sources \( \mathbf{g} \), and solve it on consecutive grids (levels) for \( p \).
+    \item Calculate the quantity of interest from the solution to the PDE
+  \end{itemize}
 \end{frame}
 
-\section{Results part 2}
-\begin{frame}{Neal and MLMC FEM}
-  made the MLMC runner and tested it
+\begin{frame}{MLMC continued}
+  Let \( \mathbf{X}_M \) be a random vector over \( \left(\Omega, \mathcal{F}, \mathbb{P}\right) \) that takes values in \( \mathbb{R}^M \). And, let \( Q_M = \mathcal{G}\left(\mathbf{X}_M\right) \) be some linear or nonlinear functional of \( \mathbf{X}_M \). 
+  \pause
+
+  We assume that as \( M\to \infty \) the expected value \( \mathbb{E}\left[Q_M\right] \to \mathbb{E}\left[Q\right] \), for some (inaccessible) random variable \( Q\colon \Omega \to \mathbb{R} \). We are interested in estimating \( \mathbb{E}\left[Q\right] \).
+  \pause
+
+  In standard Monte Carlo, our estimator for \( \mathbb{E}\left[Q_M\right] \) is
+  \( \displaystyle
+    \hat{Q}_{M,N}^{MC} := \frac{1}{N}\sum_{i=1}^N Q_M^{(i)},
+  \)
+  \pause
+
+  The main idea of multilevel Monte Carlo (MLMC) simulation is to sample not just from one approximation \( Q_M \) of our quantity of interest \( Q \), but from several.
+  \pause
+
+  Let \( \left\{M_{\ell}\colon \ell = 0, \ldots, L\right\} \) be the sequence of levels and \( N_{\ell} \) be the number of samples on level \( \ell \). Then our multilevel estimator is
+  \vspace{-.25cm}
+  \begin{align*}
+    \hat{Q}_M^{ML} := \sum_{\ell=0}^L \frac{1}{N_{\ell}} \sum_{i=1}^{N_{\ell}} \left(Q_{M_{\ell}}^{(i)} - Q_{M_{\ell-1}}^{(i)}\right)
+  \end{align*}
 \end{frame}
 
-\begin{frame}{Diya and MLMC Graphs}
-  implemented the same method on graphs by constructing spatially correlated random noise and doing a MLMC solve
-\end{frame}
+\section{Results and Future Work}
+\begin{frame}{Teamwork Makes the Dreamwork}
+  \begin{itemize}
+    \item We worked together to understand all of the math and components needed.
+    \item Neal made the MLMC runner and tested it
+    \item Diya implemented the same method on graphs by constructing spatially correlated random noise and doing a MLMC solve
+  \end{itemize}
+\pause
 
-\section{Future Work}
-\begin{frame}{Tie-ins to future research}
+  {\Large Next Steps}
+
   \begin{itemize}
     \item Mat\'{e}rn kernels
     \item Stochastic PDEs
@@ -336,14 +392,13 @@
 
 
 \section{References}
-\begin{frame}
+\begin{frame}[noframenumbering]{References}
   \begin{itemize}
-    \item M. la Cour Christensen, U. Villa, A. P. Engsig-Karup, and P. S. Vassilevski, "Numerical Multilevel Upscaling for Incompressible Flow in Reservoir Simulation: An Element-Based Algebraic Multigrid (AMGe) Approach," SIAM J. Sci. Comput., vol. 39, no. 1, pp. B102–B137, 2017.
-    \item P. S. Vassilevski, "Multilevel Block Factorization Preconditioners, Matrix-based Analysis and Algorithms for Solving Finite Element Equations", Springer, New York, 2008.
+    \item Osborn, Sarah, Vassilevski, Panayot, and Villa, Umberto. “A Multilevel, Hierarchical Sampling Technique for Spatially Correlated Random Fields.” SIAM Journal on Scientific Computing, vol. 39, no. 5, Jan. 2017, pp. S543–62. 
+    \item Vassilevski, Panayot. "Multilevel Block Factorization Preconditioners, Matrix-based Analysis and Algorithms for Solving Finite Element Equations", Springer, New York, 2008.
     \item J. S. Ovall, Numerical Mathematics. Philadelphia, PA: SIAM, 2024. 
-    \item J. N. Reddy, N. K. Anand, and P. Roy, Finite Element and Finite Volume Methods for Heat Transfer and Fluid Dynamics. Cambridge University Press, Cambridge, UK, 2023. 
+    \item Cliffe, K. A., et al. “Multilevel Monte Carlo Methods and Applications to Elliptic PDEs with Random Coefficients.” Computing and Visualization in Science, vol. 14, no. 1, Jan. 2011, pp. 3–15. 
     \item Schöberl, J., et al. NGSolve Interactive Tutorials (i-Tutorials). Netgen/NGSolve Documentation. 
-    \item Dilip Krishnan, Richard Szeliski "Multigrid and Multilevel Preconditioners for Computational Photography" 
   \end{itemize}
 \end{frame}
 \end{document}
