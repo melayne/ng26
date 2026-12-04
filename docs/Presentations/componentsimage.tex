@@ -1,0 +1,164 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{fontspec}
+\setmainfont{Arial} % Use Arial or a similar sans-serif font
+\usetikzlibrary{positioning,shapes,arrows.meta,calc,decorations.pathreplacing}
+
+\begin{document}
+
+\definecolor{ngpurple}{RGB}{77,23,108}
+\definecolor{ngburgundy}{RGB}{145,48,80}
+\definecolor{ngbrown}{RGB}{185,100,86}
+\definecolor{nggrey}{RGB}{210,211,212}
+\definecolor{ngtext}{RGB}{0,0,0}
+
+\begin{tikzpicture}[
+    font=\sffamily\fontsize{9}{11}\selectfont,
+    node distance=1.5cm,
+    process/.style={draw, rounded corners, minimum width=4cm, minimum height=9cm, align=center, text=white, thick},
+    arrow/.style={-Stealth[scale=1.5], line width=1.5pt, draw=ngtext},
+    label/.style={align=center, text=white, font=\fontsize{10}{12}\bfseries\selectfont},
+    sublabel/.style={align=center, text=ngtext, font=\fontsize{8}{10}\selectfont},
+    title/.style={font=\fontsize{20}{24}\bfseries\selectfont, align=center, text=ngtext}
+]
+
+% Title
+\node[title] (title) at (0, 5.5) {Project Components};
+
+% 1. Hierarchical FE Spaces
+\node[process, fill=ngpurple, left=0.1cm of title.west, anchor=north east, xshift=-1cm] (p1) {
+    \begin{tikzpicture}
+        \draw[white, thin] (0,0) grid (1,1);
+        \draw[white, thin] (0,0) grid[step=0.5] (1,1);
+    \end{tikzpicture}
+    \vspace{1cm}
+    \includegraphics[width=2.5cm]{mesh_pyramid.png}
+    \vspace{1cm}
+    \begin{tikzpicture}
+        \draw[white, thin] (0,0) grid (1,1);
+        \draw[white, thin] (1,0) grid (2,1);
+    \end{tikzpicture}
+};
+\node[label, text width=3.5cm] at (p1.north) {
+    1 \hspace{0.2cm} Hierarchical\\
+    \hspace{0.2cm} FE Spaces
+};
+\node[sublabel] at (p1.south) {NGSolve};
+\draw[white, thick] ($(p1.north west)+(0.2,-1.5)$) -- ($(p1.north east)-(0.2,1.5)$);
+\node[below=0.5cm of p1, text=ngtext, align=center, text width=3.8cm] {A hierarchy of finite element spaces using NGSolve, for solving PDEs using multilevel methods.};
+
+% 2. Gaussian Random Field (GRF)
+\node[process, fill=ngburgundy, right=1cm of p1] (p2) {
+    \vspace{1cm}
+    \includegraphics[width=2.5cm]{grf_surface.png}
+    \vspace{0.5cm}
+    Matérn\\
+    Covariance kernels
+    \vspace{1cm}
+    \begin{tikzpicture}
+        \draw[white, thin, ->] (0,0) -- (1,1);
+        \draw[white, thin, ->] (0,0) -- (1,0);
+        \draw[white, thin, ->] (0,0) -- (0,1);
+        \node[white] at (-0.2,0.2) {PCA};
+    \end{tikzpicture}
+    \vspace{1cm}
+    Random permeability\\
+    coefficients from\\
+    Karhunen-Loéve\\
+    decomposition
+};
+\node[label, text width=3.5cm] at (p2.north) {
+    2 \hspace{0.2cm} Gaussian Random\\
+    \hspace{0.2cm} Field (GRF)
+};
+\draw[white, thick] ($(p2.north west)+(0.2,-1.5)$) -- ($(p2.north east)-(0.2,1.5)$);
+\node[below=0.5cm of p2, text=ngtext, align=center, text width=3.8cm] {Gaussian Random Field generator for unknown permeability, using spatially correlated Matérn covariance kernels and Karhunen-Loéve decomposition (PCA) for random coefficients.};
+
+% 3. Multilevel Monte Carlo (MLMC) System
+\node[process, fill=ngbrown, right=1cm of p2] (p3) {
+    \vspace{1cm}
+    \includegraphics[width=2.5cm]{mlmc_pyramid.png}
+    \vspace{1cm}
+    \begin{tikzpicture}
+        \draw[white, thin] (0,0) -- (1,1);
+        \draw[white, thin] (1,0) -- (0,1);
+        \draw[white, thin] (0.5,0) -- (0.5,1);
+        \node[white] at (0.5,-0.2) {E[$Q_l$]};
+    \end{tikzpicture}
+    \vspace{1.5cm}
+    \includegraphics[width=2.5cm]{scale_dice.png}
+};
+\node[label, text width=3.5cm] at (p3.north) {
+    3 \hspace{0.2cm} Multilevel Monte\\
+    \hspace{0.2cm} Carlo (MLMC) System
+};
+\draw[white, thick] ($(p3.north west)+(0.2,-1.5)$) -- ($(p3.north east)-(0.2,1.5)$);
+\node[below=0.5cm of p3, text=ngtext, align=center, text width=3.8cm] {Multilevel Monte Carlo system to sample the results of solving the system for each set of coefficients.};
+
+% 4. Generalized MLMC Runner
+\node[process, fill=ngbrown, right=1cm of p3] (p4) {
+    \vspace{1cm}
+    \includegraphics[width=2.5cm]{mlmc_engine.png}
+    \vspace{1cm}
+    \begin{tikzpicture}
+        \draw[ngbrown!50, thin, fill=ngbrown!20] (0,0) rectangle (3,1.5);
+        \node[ngtext] at (1.5,0.75) {Multilevel\\FE Scheme};
+    \end{tikzpicture}
+    \vspace{1cm}
+    \begin{tikzpicture}
+        \draw[ngbrown!50, thin, fill=ngbrown!20] (0,0) rectangle (3,1.5);
+        \node[ngtext] at (1.5,0.75) {Multilevel\\Graphs};
+    \end{tikzpicture}
+};
+\node[label, text width=3.5cm] at (p4.north) {
+    4 \hspace{0.2cm} Generalized\\
+    \hspace{0.2cm} MLMC Runner
+};
+\draw[white, thick] ($(p4.north west)+(0.2,-1.5)$) -- ($(p4.north east)-(0.2,1.5)$);
+\node[below=0.5cm of p4, text=ngtext, align=center, text width=3.8cm] {Generalized MLMC runner works with our multilevel finite element scheme and with multilevel graphs.};
+
+% 5. Graph Examples
+\node[process, fill=nggrey, right=1cm of p4] (p5) {
+    \vspace{1cm}
+    \begin{tikzpicture}
+        \draw[ngbrown, thin] (0,0) circle (1);
+        \draw[ngbrown, fill=ngbrown!50] (0,0) -- (0,1) arc (90:0:1);
+        \draw[ngbrown, fill=ngpurple!50] (0,0) -- (1,0) arc (0:-90:1);
+        \draw[ngbrown, fill=ngburgundy!50] (0,0) -- (0,-1) arc (-90:-180:1);
+    \end{tikzpicture}
+    \vspace{0.5cm}
+    Generalization Capability
+    \vspace{0.5cm}
+    \includegraphics[width=2.5cm]{graph_structure_1.png}
+    \vspace{0.5cm}
+    Generalization Capability
+    \vspace{0.5cm}
+    \includegraphics[width=2.5cm]{graph_structure_2.png}
+    \vspace{0.5cm}
+    Generalization Capability
+};
+\node[label, text width=3.5cm] at (p5.north) {
+    5 \hspace{0.2cm} Graph\\
+    \hspace{0.2cm} Examples
+};
+\draw[ngtext, thick] ($(p5.north west)+(0.2,-1.5)$) -- ($(p5.north east)-(0.2,1.5)$);
+\node[below=0.5cm of p5, text=ngtext, align=center, text width=3.8cm] {Graph examples to show generalization for the same problem on a variety of graph structures.};
+
+% Arrows
+\draw[arrow] (p1.east) -- (p2.west);
+\draw[arrow] (p2.east) -- (p3.west);
+\draw[arrow] (p3.east) -- (p4.west);
+\draw[arrow] (p4.east) -- (p5.west);
+
+% Footer
+\node[anchor=south west] at (current bounding box.south west) {
+    \includegraphics[width=1cm]{ngsolve_logo.png}
+    \hspace{0.5cm}
+    MLMC Research Group
+};
+
+\end{tikzpicture}
+
+\end{document}
